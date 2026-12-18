@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>الزّنّان - مساعد VOX Media</title>
+  <meta name="description" content="مساعد المونتير ومؤسس الوكالة الإبداعية لإدارة المهام والمستحقات بنظام الزّنّ الذكي." />
+
+  <!-- PWA & Mobile Meta -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#141210" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="الزّنّان" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Arabic Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            vox: {
+              bg: '#11100E',
+              surface: '#1C1916',
+              card: '#24201C',
+              border: '#352F29',
+              cream: '#FAF5EC',
+              muted: '#C7BDB1',
+              orange: '#F25C19',
+              gold: '#F5B82E',
+              green: '#2E8B57',
+              whatsapp: '#25D366',
+              red: '#D92D20',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #11100E;
+      color: #FAF5EC;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Stage 3 Nagging Mode Card Pulse */
+    @keyframes nagPulseBorder {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(217, 45, 32, 0.72), 0 12px 28px -8px rgba(217, 45, 32, 0.45);
+        border-color: #EF4444;
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(217, 45, 32, 0.15), 0 12px 32px -4px rgba(239, 68, 68, 0.65);
+        border-color: #FCA5A5;
+      }
+    }
+
+    .nagging-card {
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.78) 0%, rgba(69, 10, 10, 0.92) 100%) !important;
+      border: 2px solid #EF4444 !important;
+      animation: nagPulseBorder 1.8s infinite ease-in-out;
+    }
+
+    /* Mic Recording Pulse */
+    @keyframes micRipple {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    .mic-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 3px solid #EF4444;
+      animation: micRipple 1.2s infinite ease-out;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141210;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #352F29;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F25C19;
+    }
+
+    /* Date/time input dark icon tweak */
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(0.95);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-vox-bg text-vox-cream antialiased selection:bg-vox-orange/30 selection:text-vox-cream">
+
+  <!-- =====================================================================
+       STICKY HEADER
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-vox-bg/90 backdrop-blur-md border-b border-vox-border/80">
+    <div class="max-w-4xl mx-auto px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="relative shrink-0 w-11 h-11 rounded-2xl bg-vox-card border-2 border-vox-orange flex items-center justify-center shadow-lg shadow-vox-orange/20">
+          <svg class="w-6 h-6 text-vox-cream" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm6.36-5.64L17 15v-4.5c0-3.07-1.64-5.64-4.5-6.32V3.5a1.5 1.5 0 1 0-3 0v.68C6.63 4.86 5 7.42 5 10.5V15l-1.36 1.36A1 1 0 0 0 4.35 18h15.3a1 1 0 0 0 .71-1.64z"/>
+          </svg>
+          <span id="headerNagDot" class="hidden absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-vox-red border-2 border-vox-bg animate-ping"></span>
+          <span id="headerNagDotStatic" class="hidden absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-vox-red border-2 border-vox-bg"></span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight text-vox-cream leading-tight truncate">
+              الزّنّان
+            </h1>
+            <span class="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider rounded-md bg-vox-orange text-vox-bg">
+              VOX Media
+            </span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-vox-muted mt-0.5">
+            <span id="syncStatusDot" class="inline-block w-2 h-2 rounded-full bg-vox-gold"></span>
+            <span id="syncStatusText" class="truncate">تخزين محلي فوري</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Install PWA button (shown when installable) -->
+        <button id="installPwaBtn" type="button"
+          class="hidden items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl bg-vox-gold text-vox-bg font-extrabold text-xs sm:text-sm hover:brightness-110 active:scale-95 transition">
+          <span>📲</span>
+          <span>تثبيت</span>
+        </button>
+
+        <!-- Test Notification & Sound Button -->
+        <button id="testNotifBtn" type="button"
+          class="flex items-center gap-1.5 px-3 py-2 min-h-[42px] rounded-xl bg-vox-card hover:bg-vox-border border border-vox-border text-vox-cream font-bold text-xs sm:text-sm active:scale-95 transition"
+          title="تفعيل واختبار الإشعارات والصوت">
+          <span>🔔</span>
+          <span class="hidden sm:inline">جرّب الزّنّ والصوت</span>
+          <span class="sm:hidden">جرّب الصوت</span>
+        </button>
+
+        <!-- Settings / Reset Demo Data -->
+        <button id="settingsBtn" type="button"
+          class="w-10 h-10 min-h-[42px] rounded-xl bg-vox-card hover:bg-vox-border border border-vox-border flex items-center justify-center text-vox-muted hover:text-vox-cream active:scale-95 transition"
+          title="الإعدادات والبيانات التجريبية" aria-label="الإعدادات">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3.5 sm:px-5 pt-4 space-y-4">
+
+    <!-- =====================================================================
+         ACTIVE NAGGING ALERT BANNER (IN-APP ESCALATION)
+         ===================================================================== -->
+    <section id="activeAlertBanner" class="hidden rounded-2xl bg-red-950/90 border-2 border-red-500 p-3.5 sm:p-4 shadow-xl shadow-red-950/60">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl animate-bounce shrink-0">🚨</span>
+          <div>
+            <p id="activeAlertTitle" class="font-extrabold text-red-100 text-sm sm:text-base"></p>
+            <p id="activeAlertBody" class="text-xs sm:text-sm text-red-200/90 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="alertDoneBtn" type="button"
+            class="flex-1 sm:flex-none px-4 py-2 min-h-[42px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-vox-bg font-extrabold text-sm active:scale-95 transition">
+            ✅ خلصت
+          </button>
+          <button id="alertSnoozeBtn" type="button"
+            class="flex-1 sm:flex-none px-4 py-2 min-h-[42px] rounded-xl bg-vox-gold hover:brightness-110 text-vox-bg font-extrabold text-sm active:scale-95 transition">
+            ⏰ أجّله نص ساعة
+          </button>
+          <button id="alertDismissBtn" type="button"
+            class="px-2.5 py-2 min-h-[42px] rounded-xl bg-red-900/70 hover:bg-red-800 text-red-100 text-xs font-bold"
+            aria-label="إغلاق التنبيه">
+            ✕
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MORNING SUMMARY BANNER (DAILY BRIEFING / 10:00 AM TRIGGER)
+         ===================================================================== -->
+    <section id="morningBanner" class="hidden rounded-2xl bg-gradient-to-l from-vox-orange/20 via-vox-card to-vox-gold/15 border border-vox-orange/40 p-3.5 sm:p-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl shrink-0">☀️</span>
+          <div>
+            <h2 class="font-extrabold text-vox-cream text-sm sm:text-base">ملخص النهارده — صباح الشغل يا مبدع!</h2>
+            <p id="morningSummaryText" class="text-xs sm:text-sm text-vox-muted mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+        <button id="dismissMorningBtn" type="button"
+          class="shrink-0 px-2.5 py-1.5 rounded-lg bg-vox-bg/60 hover:bg-vox-bg text-vox-muted hover:text-vox-cream text-xs font-bold transition"
+          title="إخفاء لحد بكرة">
+          فهمت ✕
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TOP SUMMARY BAR (MONEY + COUNTERS + FOCUS MODE)
+         ===================================================================== -->
+    <section aria-label="ملخص اليوم والمستحقات" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+      <!-- Total Pending Money Card -->
+      <button id="moneySummaryCard" type="button"
+        class="md:col-span-5 text-right rounded-2xl bg-gradient-to-br from-vox-card to-vox-surface border border-vox-gold/40 hover:border-vox-gold p-4 transition active:scale-[0.99] shadow-lg group">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-vox-gold flex items-center gap-1.5">
+            <span>💰</span>
+            <span>إجمالي المستحقات المفتوحة</span>
+          </span>
+          <span class="text-[11px] font-bold text-vox-muted group-hover:text-vox-gold transition">افتح الفلوس ←</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-sm sm:text-base font-bold text-vox-muted">ليك بره:</span>
+          <span id="totalPendingMoney" class="text-2xl sm:text-3xl font-black text-vox-gold tabular-nums tracking-tight">0</span>
+          <span class="text-sm sm:text-base font-extrabold text-vox-gold/90">جنيه</span>
+        </div>
+      </button>
+
+      <!-- Counters: Today & Overdue -->
+      <div class="md:col-span-3 grid grid-cols-2 gap-3">
+        <button id="counterTodayBtn" type="button"
+          class="rounded-2xl bg-vox-card border border-vox-border hover:border-vox-orange/70 p-3.5 text-center transition active:scale-95">
+          <div class="text-xs font-bold text-vox-muted">🔥 النهارده</div>
+          <div id="todayCount" class="text-2xl sm:text-3xl font-black text-vox-cream tabular-nums mt-1">0</div>
+          <div class="text-[11px] text-vox-muted mt-0.5">مهمة مطلوبة</div>
+        </button>
+
+        <button id="counterOverdueBtn" type="button"
+          class="rounded-2xl bg-vox-card border border-vox-border hover:border-red-500/80 p-3.5 text-center transition active:scale-95">
+          <div class="text-xs font-bold text-red-400">⏳ متأخر</div>
+          <div id="overdueCount" class="text-2xl sm:text-3xl font-black text-red-400 tabular-nums mt-1">0</div>
+          <div class="text-[11px] text-vox-muted mt-0.5">محتاجة زقّة</div>
+        </button>
+      </div>
+
+      <!-- Focus Mode Button: "أنا في مونتاج (ساعة)" -->
+      <div class="md:col-span-4">
+        <button id="focusModeBtn" type="button"
+          class="w-full h-full min-h-[86px] rounded-2xl bg-vox-card border-2 border-vox-border hover:border-vox-orange p-3.5 flex flex-col justify-center items-center text-center transition active:scale-[0.98]">
+          <div class="flex items-center gap-2 font-extrabold text-sm sm:text-base text-vox-cream">
+            <span id="focusModeIcon" class="text-xl">🎬</span>
+            <span id="focusModeLabel">أنا في مونتاج (ساعة)</span>
+          </div>
+          <p id="focusModeSub" class="text-[11px] sm:text-xs text-vox-muted mt-1">
+            يوقف الزّنّ العادي 60 دقيقة ويعدّي المستعجل بس
+          </p>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         ANTI-LAZY QUICK TEMPLATES + VOICE QUICK BAR
+         ===================================================================== -->
+    <section aria-label="إضافة سريعة وقوالب جاهزة" class="rounded-2xl bg-vox-surface border border-vox-border/80 p-3 sm:p-3.5">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="text-xs font-extrabold text-vox-muted flex items-center gap-1.5">
+          <span>⚡</span>
+          <span>قوالب بضغطة واحدة (ضد الكسل)</span>
+        </span>
+        <button id="inlineVoiceBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-vox-orange/15 hover:bg-vox-orange/25 border border-vox-orange/40 text-vox-orange font-extrabold text-xs active:scale-95 transition">
+          <span>🎤</span>
+          <span>إملاء بالصوت</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button type="button" data-template="مونتاج"
+          class="quick-template-btn min-h-[46px] px-3 py-2.5 rounded-xl bg-vox-card hover:bg-vox-border border border-vox-border text-vox-cream font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+          <span>🎬</span>
+          <span>مونتاج</span>
+        </button>
+        <button type="button" data-template="تعديل"
+          class="quick-template-btn min-h-[46px] px-3 py-2.5 rounded-xl bg-vox-card hover:bg-vox-border border border-vox-border text-vox-cream font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+          <span>✏️</span>
+          <span>تعديل</span>
+        </button>
+        <button type="button" data-template="تسليم"
+          class="quick-template-btn min-h-[46px] px-3 py-2.5 rounded-xl bg-vox-card hover:bg-vox-border border border-vox-border text-vox-cream font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+          <span>🚀</span>
+          <span>تسليم</span>
+        </button>
+        <button type="button" data-template="تحصيل فلوس"
+          class="quick-template-btn min-h-[46px] px-3 py-2.5 rounded-xl bg-vox-card hover:bg-vox-border border border-vox-gold/40 text-vox-gold font-extrabold text-sm flex items-center justify-center gap-2 active:scale-95 transition">
+          <span>💰</span>
+          <span>تحصيل فلوس</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         THREE SMART CATEGORIES (TABS)
+         ===================================================================== -->
+    <nav aria-label="تصنيفات المهام" class="grid grid-cols-3 gap-2 bg-vox-surface p-1.5 rounded-2xl border border-vox-border sticky top-[68px] z-30 shadow-lg shadow-black/40">
+      <button type="button" data-tab="today" id="tab-today"
+        class="tab-btn min-h-[52px] px-2 sm:px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition">
+        <span>🔥 مستعجل (النهارده)</span>
+        <span id="badge-today" class="px-2 py-0.5 rounded-full text-[11px] font-black tabular-nums bg-vox-bg/70">0</span>
+      </button>
+
+      <button type="button" data-tab="overdue" id="tab-overdue"
+        class="tab-btn min-h-[52px] px-2 sm:px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition">
+        <span>⏳ متأخر</span>
+        <span id="badge-overdue" class="px-2 py-0.5 rounded-full text-[11px] font-black tabular-nums bg-vox-bg/70">0</span>
+      </button>
+
+      <button type="button" data-tab="money" id="tab-money"
+        class="tab-btn min-h-[52px] px-2 sm:px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition">
+        <span>💰 فلوس وتحصيل</span>
+        <span id="badge-money" class="px-2 py-0.5 rounded-full text-[11px] font-black tabular-nums bg-vox-bg/70">0</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         TASKS LIST CONTAINER
+         ===================================================================== -->
+    <section id="tasksContainer" class="space-y-3" aria-live="polite"></section>
+
+    <!-- Upcoming Tasks Collapsible (Visible under Today tab if any exist) -->
+    <details id="upcomingSection" class="hidden rounded-2xl bg-vox-surface/70 border border-vox-border/70 p-3.5">
+      <summary class="cursor-pointer font-bold text-sm text-vox-muted hover:text-vox-cream flex items-center justify-between list-none">
+        <span class="flex items-center gap-2">
+          <span>📅</span>
+          <span>مهام قادمة (بكرة وبعده)</span>
+          <span id="upcomingCount" class="px-2 py-0.5 rounded-full bg-vox-card text-xs font-extrabold tabular-nums text-vox-cream">0</span>
+        </span>
+        <span class="text-xs text-vox-orange">اضغط للعرض</span>
+      </summary>
+      <div id="upcomingContainer" class="mt-3 space-y-3"></div>
+    </details>
+
+    <!-- Completed Tasks Collapsible History -->
+    <details id="completedSection" class="hidden rounded-2xl bg-vox-surface/50 border border-vox-border/60 p-3.5">
+      <summary class="cursor-pointer font-bold text-sm text-vox-muted hover:text-vox-cream flex items-center justify-between list-none">
+        <span class="flex items-center gap-2">
+          <span>✅</span>
+          <span>المهام اللي خلصتها</span>
+          <span id="completedCount" class="px-2 py-0.5 rounded-full bg-vox-card text-xs font-extrabold tabular-nums text-emerald-400">0</span>
+        </span>
+        <span class="text-xs text-vox-muted">عرض / إخفاء</span>
+      </summary>
+      <div id="completedContainer" class="mt-3 space-y-2.5"></div>
+    </details>
+  </main>
+
+  <!-- =====================================================================
+       FLOATING BOTTOM ACTION BAR (PROMINENT MIC FAB + NEW TASK)
+       ===================================================================== -->
+  <div class="fixed bottom-4 inset-x-0 z-40 px-4 pointer-events-none">
+    <div class="max-w-4xl mx-auto flex items-center justify-between sm:justify-end gap-3">
+      <!-- Add Manual Task FAB -->
+      <button id="fabAddBtn" type="button"
+        class="pointer-events-auto flex items-center gap-2 px-5 py-3.5 min-h-[56px] rounded-2xl bg-vox-card hover:bg-vox-border border-2 border-vox-border text-vox-cream font-extrabold text-sm sm:text-base shadow-2xl shadow-black/70 active:scale-95 transition">
+        <span class="text-xl leading-none">＋</span>
+        <span>مهمة جديدة</span>
+      </button>
+
+      <!-- Large Prominent Voice Mic FAB -->
+      <button id="fabMicBtn" type="button"
+        class="pointer-events-auto relative flex items-center gap-2.5 px-6 py-3.5 min-h-[58px] rounded-full bg-gradient-to-l from-vox-orange to-amber-500 hover:brightness-110 text-vox-bg font-black text-sm sm:text-base shadow-2xl shadow-vox-orange/40 active:scale-95 transition"
+        aria-label="إملاء مهمة جديدة بالصوت">
+        <svg class="w-6 h-6 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
+        </svg>
+        <span>قول المهمة بالصوت</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       VOICE RECORDING OVERLAY
+       ===================================================================== -->
+  <div id="voiceOverlay" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-vox-surface border-2 border-vox-orange p-6 text-center shadow-2xl">
+      <div class="relative mx-auto w-20 h-20 rounded-full bg-red-600 text-white flex items-center justify-center mic-pulse mb-5">
+        <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
+        </svg>
+      </div>
+      <h3 class="text-xl font-black text-vox-cream">سامعك.. قول المهمة بالمصري 🎙️</h3>
+      <p class="text-xs text-vox-muted mt-1.5 leading-relaxed">
+        مثال: «مونتاج ريل روستيكا مستعجل بعد ساعة بـ 4000 جنيه دفع 2000»
+      </p>
+      <div id="voiceLiveTranscript"
+        class="mt-4 min-h-[72px] p-3.5 rounded-2xl bg-vox-bg border border-vox-border text-vox-gold font-bold text-sm flex items-center justify-center">
+        جاري الاستماع...
+      </div>
+      <div class="mt-5 flex items-center gap-3">
+        <button id="voiceStopBtn" type="button"
+          class="flex-1 min-h-[48px] rounded-xl bg-vox-orange text-vox-bg font-black text-sm hover:brightness-110 active:scale-95 transition">
+          ✅ تمام، كمّل المهمة
+        </button>
+        <button id="voiceCancelBtn" type="button"
+          class="px-4 min-h-[48px] rounded-xl bg-vox-card text-vox-muted hover:text-vox-cream font-bold text-sm border border-vox-border transition">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TASK CREATE / EDIT MODAL
+       ===================================================================== -->
+  <div id="taskModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-xl rounded-t-3xl sm:rounded-3xl bg-vox-surface border border-vox-border shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 z-10 bg-vox-surface/95 backdrop-blur px-5 py-4 border-b border-vox-border flex items-center justify-between">
+        <h2 id="modalTitle" class="text-lg font-black text-vox-cream">إضافة مهمة جديدة</h2>
+        <div class="flex items-center gap-2">
+          <button id="modalVoiceFillBtn" type="button"
+            class="px-3 py-1.5 rounded-xl bg-vox-orange/20 border border-vox-orange/50 text-vox-orange font-bold text-xs hover:bg-vox-orange/30 transition">
+            🎤 إملاء صوتي
+          </button>
+          <button id="closeTaskModalBtn" type="button"
+            class="w-9 h-9 rounded-xl bg-vox-card hover:bg-vox-border text-vox-muted hover:text-vox-cream font-bold flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <form id="taskForm" class="p-5 space-y-4">
+        <input type="hidden" id="taskIdInput" />
+
+        <!-- Quick Type Selector -->
+        <div>
+          <label class="block text-xs font-extrabold text-vox-muted mb-2">نوع المهمة</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="typeSelectorGroup">
+            <button type="button" data-type-option="مونتاج" class="type-opt-btn min-h-[44px] rounded-xl border text-sm font-extrabold transition">🎬 مونتاج</button>
+            <button type="button" data-type-option="تعديل" class="type-opt-btn min-h-[44px] rounded-xl border text-sm font-extrabold transition">✏️ تعديل</button>
+            <button type="button" data-type-option="تسليم" class="type-opt-btn min-h-[44px] rounded-xl border text-sm font-extrabold transition">🚀 تسليم</button>
+            <button type="button" data-type-option="تحصيل فلوس" class="type-opt-btn min-h-[44px] rounded-xl border text-sm font-extrabold transition">💰 تحصيل فلوس</button>
+          </div>
+          <input type="hidden" id="taskTypeInput" value="مونتاج" />
+        </div>
+
+        <!-- Task Title -->
+        <div>
+          <label for="taskTitleInput" class="block text-xs font-extrabold text-vox-muted mb-1.5">عنوان المهمة *</label>
+          <input id="taskTitleInput" type="text" required placeholder="مثال: مونتاج ريل الفطير الحادق لروستيكا"
+            class="w-full min-h-[48px] px-3.5 rounded-xl bg-vox-bg border border-vox-border focus:border-vox-orange focus:outline-none text-vox-cream placeholder:text-vox-muted/50 font-semibold text-sm" />
+        </div>
+
+        <!-- Client Name & WhatsApp Phone -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="taskClientInput" class="block text-xs font-extrabold text-vox-muted mb-1.5">اسم العميل (اختياري)</label>
+            <input id="taskClientInput" type="text" placeholder="مثال: مطعم روستيكا"
+              class="w-full min-h-[46px] px-3.5 rounded-xl bg-vox-bg border border-vox-border focus:border-vox-orange focus:outline-none text-vox-cream placeholder:text-vox-muted/50 text-sm" />
+          </div>
+          <div>
+            <label for="taskPhoneInput" class="block text-xs font-extrabold text-vox-muted mb-1.5">رقم الواتساب (اختياري)</label>
+            <input id="taskPhoneInput" type="tel" dir="ltr" placeholder="01012345678"
+              class="w-full min-h-[46px] px-3.5 rounded-xl bg-vox-bg border border-vox-border focus:border-vox-whatsapp focus:outline-none text-vox-cream placeholder:text-vox-muted/50 text-sm text-right tabular-nums" />
+          </div>
+        </div>
+
+        <!-- Due Date & Time + Quick Time Chips -->
+        <div>
+          <label for="taskDueInput" class="block text-xs font-extrabold text-vox-muted mb-1.5">ميعاد التسليم *</label>
+          <input id="taskDueInput" type="datetime-local" required
+            class="w-full min-h-[48px] px-3.5 rounded-xl bg-vox-bg border border-vox-border focus:border-vox-orange focus:outline-none text-vox-cream text-sm tabular-nums" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-quick-time="30m" class="quick-time-btn px-2.5 py-1.5 rounded-lg bg-vox-card hover:bg-vox-border border border-vox-border text-xs font-bold text-vox-muted hover:text-vox-cream transition">بعد 30 د</button>
+            <button type="button" data-quick-time="1h" class="quick-time-btn px-2.5 py-1.5 rounded-lg bg-vox-card hover:bg-vox-border border border-vox-border text-xs font-bold text-vox-muted hover:text-vox-cream transition">بعد ساعة</button>
+            <button type="button" data-quick-time="tonight" class="quick-time-btn px-2.5 py-1.5 rounded-lg bg-vox-card hover:bg-vox-border border border-vox-border text-xs font-bold text-vox-muted hover:text-vox-cream transition">النهارده 8 م</button>
+            <button type="button" data-quick-time="tomorrow" class="quick-time-btn px-2.5 py-1.5 rounded-lg bg-vox-card hover:bg-vox-border border border-vox-border text-xs font-bold text-vox-muted hover:text-vox-cream transition">بكرة 2 ظ</button>
+          </div>
+        </div>
+
+        <!-- Priority -->
+        <div>
+          <label class="block text-xs font-extrabold text-vox-muted mb-1.5">الأولوية</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-priority-option="normal" id="prioNormalBtn"
+              class="min-h-[46px] rounded-xl border font-extrabold text-sm transition">
+              ⚡ عادي
+            </button>
+            <button type="button" data-priority-option="urgent" id="prioUrgentBtn"
+              class="min-h-[46px] rounded-xl border font-extrabold text-sm transition">
+              🔥 مستعجل (يعدّي وضع المونتاج)
+            </button>
+          </div>
+          <input type="hidden" id="taskPriorityInput" value="normal" />
+        </div>
+
+        <!-- Financials (Optional) -->
+        <div class="rounded-2xl bg-vox-bg/70 border border-vox-border p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-vox-gold">💰 الفلوس والمستحقات (اختياري)</span>
+            <span id="formRemainingPreview" class="text-xs font-black px-2.5 py-1 rounded-lg bg-vox-gold/15 text-vox-gold tabular-nums">
+              المتبقي: 0 جنيه
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="taskTotalInput" class="block text-[11px] font-bold text-vox-muted mb-1">الإجمالي (جنيه)</label>
+              <input id="taskTotalInput" type="number" min="0" step="50" inputmode="numeric" placeholder="0"
+                class="w-full min-h-[44px] px-3 rounded-xl bg-vox-surface border border-vox-border focus:border-vox-gold focus:outline-none text-vox-cream font-bold text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="taskPaidInput" class="block text-[11px] font-bold text-vox-muted mb-1">المدفوع (جنيه)</label>
+              <input id="taskPaidInput" type="number" min="0" step="50" inputmode="numeric" placeholder="0"
+                class="w-full min-h-[44px] px-3 rounded-xl bg-vox-surface border border-vox-border focus:border-vox-gold focus:outline-none text-vox-cream font-bold text-sm tabular-nums" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Link (Drive / Project Folder) -->
+        <div>
+          <label for="taskLinkInput" class="block text-xs font-extrabold text-vox-muted mb-1.5">رابط الملفات السريع (Google Drive / Frame.io)</label>
+          <input id="taskLinkInput" type="url" dir="ltr" placeholder="https://drive.google.com/..."
+            class="w-full min-h-[46px] px-3.5 rounded-xl bg-vox-bg border border-vox-border focus:border-vox-orange focus:outline-none text-vox-cream placeholder:text-vox-muted/50 text-sm text-left" />
+        </div>
+
+        <!-- Submit -->
+        <div class="pt-2 flex items-center gap-3">
+          <button type="submit"
+            class="flex-1 min-h-[52px] rounded-2xl bg-vox-orange hover:brightness-110 text-vox-bg font-black text-base shadow-lg shadow-vox-orange/30 active:scale-[0.99] transition">
+            💾 حفظ المهمة
+          </button>
+          <button id="cancelTaskModalBtn" type="button"
+            class="px-5 min-h-[52px] rounded-2xl bg-vox-card hover:bg-vox-border border border-vox-border text-vox-muted font-bold text-sm transition">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       QUICK PAYMENT MODAL (RECORD PARTIAL / FULL PAYMENT)
+       ===================================================================== -->
+  <div id="paymentModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-vox-surface border border-vox-gold/50 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-vox-gold">💵 تسجيل دفعة جديدة</h3>
+        <button id="closePaymentModalBtn" type="button" class="w-8 h-8 rounded-lg bg-vox-card text-vox-muted hover:text-vox-cream">✕</button>
+      </div>
+      <p id="paymentTaskTitle" class="text-sm font-bold text-vox-cream"></p>
+      <div class="rounded-xl bg-vox-bg p-3 text-xs space-y-1 tabular-nums border border-vox-border">
+        <div class="flex justify-between"><span class="text-vox-muted">الإجمالي:</span><span id="payModalTotal" class="font-bold">0</span></div>
+        <div class="flex justify-between"><span class="text-vox-muted">المدفوع سابقاً:</span><span id="payModalPaid" class="font-bold text-emerald-400">0</span></div>
+        <div class="flex justify-between border-t border-vox-border pt-1"><span class="text-vox-gold font-bold">المتبقي حالياً:</span><span id="payModalRemaining" class="font-black text-vox-gold">0</span></div>
+      </div>
+      <form id="paymentForm" class="space-y-3">
+        <input type="hidden" id="paymentTaskId" />
+        <div>
+          <label for="paymentAddAmount" class="block text-xs font-bold text-vox-muted mb-1">المبلغ اللي استلمته دلوقتي (جنيه)</label>
+          <input id="paymentAddAmount" type="number" min="1" step="50" required inputmode="numeric"
+            class="w-full min-h-[48px] px-3.5 rounded-xl bg-vox-bg border border-vox-gold/60 focus:border-vox-gold focus:outline-none text-vox-cream font-black text-lg tabular-nums" />
+        </div>
+        <div class="flex gap-2">
+          <button type="submit"
+            class="flex-1 min-h-[48px] rounded-xl bg-vox-gold text-vox-bg font-black text-sm hover:brightness-110 active:scale-95 transition">
+            ✅ تسجيل المبلغ
+          </button>
+          <button id="payFullQuickBtn" type="button"
+            class="px-3.5 min-h-[48px] rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-extrabold text-xs hover:bg-emerald-500/30 transition">
+            استلمت الباقي كله
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SETTINGS & DEMO TOOLS MODAL
+       ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-vox-surface border border-vox-border p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-vox-border pb-3">
+        <h3 class="text-base font-black text-vox-cream">⚙️ إعدادات الزّنّان</h3>
+        <button id="closeSettingsModalBtn" type="button" class="w-8 h-8 rounded-lg bg-vox-card text-vox-muted hover:text-vox-cream">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-vox-bg border border-vox-border p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-vox-muted">حالة المزامنة:</span>
+          <span id="settingsSyncBadge" class="font-extrabold text-vox-gold">تخزين محلي (localStorage)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-vox-muted">إذن الإشعارات:</span>
+          <span id="settingsNotifBadge" class="font-extrabold text-vox-cream">غير مفعل</span>
+        </div>
+        <p class="text-vox-muted/80 leading-relaxed pt-1 border-t border-vox-border/70">
+          لتفعيل المزامنة اللحظية بين الموبايل والكمبيوتر عبر Firebase Firestore، حط بيانات مشروعك داخل كائن <code class="text-vox-orange font-mono">FIREBASE_CONFIG</code> في أعلى ملف <code class="text-vox-orange font-mono">app.js</code>.
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="triggerStage3TestBtn" type="button"
+          class="w-full min-h-[46px] px-4 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/60 text-red-200 font-extrabold text-sm transition">
+          🚨 محاكاة إنذار وضع الزّنّ (Stage 3) الآن
+        </button>
+        <button id="showMorningAgainBtn" type="button"
+          class="w-full min-h-[46px] px-4 rounded-xl bg-vox-card hover:bg-vox-border border border-vox-border text-vox-cream font-bold text-sm transition">
+          ☀️ عرض ملخص الصباح الآن
+        </button>
+        <button id="resetDemoDataBtn" type="button"
+          class="w-full min-h-[46px] px-4 rounded-xl bg-vox-card hover:bg-vox-border border border-vox-border text-vox-gold font-bold text-sm transition">
+          ↺ إعادة تحميل المهام التجريبية (VOX Media)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastContainer" class="fixed top-20 left-4 right-4 sm:left-5 sm:right-auto sm:w-96 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Firebase Compat SDKs (Optional — app automatically falls back to localStorage if unconfigured or offline) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+
+  <!-- Main Application Logic -->
+  <script src="./app.js" defer></script>
+</body>
+</html>

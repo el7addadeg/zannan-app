@@ -1,0 +1,50 @@
+{
+  "name": "الزّنّان - مساعد VOX Media",
+  "short_name": "الزّنّان",
+  "description": "مساعد المونتير ومؤسس الوكالة الإبداعية لإدارة المهام والمستحقات بنظام الزّنّ الذكي.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar-EG",
+  "background_color": "#141210",
+  "theme_color": "#141210",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "إضافة مهمة بالصوت",
+      "short_name": "إملاء صوتي",
+      "description": "سجّل مهمة جديدة بالصوت فوراً",
+      "url": "./index.html?action=voice",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "فلوس وتحصيل",
+      "short_name": "الفلوس",
+      "description": "شوف الفلوس اللي ليك بره",
+      "url": "./index.html?tab=money",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
